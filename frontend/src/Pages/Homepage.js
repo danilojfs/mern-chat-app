@@ -41,8 +41,8 @@ function Homepage() {
       <Box bg="white" w="100%" p={4} borderRadius="lg" borderWidth="1px">
         <Tabs isFitted variant="soft-rounded">
           <TabList mb="1em">
-            <Tab>Login</Tab>
-            <Tab>Sign Up</Tab>
+            <Tab data-cy="login-tab">Login</Tab>
+            <Tab data-cy="signup-tab">Sign Up</Tab>
           </TabList>
           <TabPanels>
             <TabPanel>

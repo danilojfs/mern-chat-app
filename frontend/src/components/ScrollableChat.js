@@ -31,6 +31,7 @@ const ScrollableChat = ({ messages }) => {
               </Tooltip>
             )}
             <span
+              data-cy = "message-item"
               style={{
                 backgroundColor: `${
                   m.sender._id === user._id ? "#BEE3F8" : "#B9F5D0"

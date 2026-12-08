@@ -7,6 +7,7 @@ const UserListItem = ({ handleFunction }) => {
 
   return (
     <Box
+      data-cy="user-result"
       onClick={handleFunction}
       cursor="pointer"
       bg="#E8E8E8"

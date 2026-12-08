@@ -240,6 +240,7 @@ const SingleChat = ({ fetchAgain, setFetchAgain }) => {
                 <></>
               )}
               <Input
+                data-cy="message-input"
                 variant="filled"
                 bg="#E0E0E0"
                 placeholder="Enter a message.."
