@@ -1,123 +1,154 @@
 # Talk-A-Tive — Testes Funcionais Automatizados
 
-Entrega Única (2+3) da disciplina **Tópicos Especiais em Computação II – Verificação, Validação e Testes (ESTCMP069)** — UEA/EST.
+Entrega de Testes Funcionais Automatizados da disciplina **Tópicos Especiais para Computação IV – Verificação, Validação e Testes** (UEA/EST).
 
-O sistema sob teste é o **Talk-A-Tive**, um app de chat MERN (React + Node/Express + MongoDB + Socket.io), fork de [piyush-eon/mern-chat-app](https://github.com/piyush-eon/mern-chat-app).
+**Equipe Yanomami:** Danilo Jorge Félix de Souza, Guilherme Pereira Montenegro e Rodolfo Simões Makarem.
 
-| Suíte | Ferramenta | Onde fica | O que cobre |
+O sistema sob teste é o **Talk-A-Tive**, um aplicativo de chat MERN (React + Node/Express + MongoDB + Socket.io), fork de [piyush-eon/mern-chat-app](https://github.com/piyush-eon/mern-chat-app).
+
+| Suíte | Ferramenta | Localização | Cobertura |
 |---|---|---|---|
-| Interface (UI) | Cypress | `cypress/e2e/` | Cadastro, login/logout e troca de mensagens |
-| API | pytest + requests | `tests/api/` | 11 endpoints de usuário, conversa, grupo e mensagem (38 testes) |
+| Interface (UI) | Cypress | `cypress/e2e/` | 3 fluxos críticos: Cadastro, Login e Troca de Mensagens (13 testes) |
+| API | pytest + requests | `tests/api/` | 11 de 11 endpoints de usuário, conversa, grupo e mensagem (38 execuções) |
 
-- Rastreabilidade: [`docs/rastreabilidade.md`](docs/rastreabilidade.md)
-- Evidência de execução da API: `reports/api/relatorio-api.html` (HTML) e `reports/api/junit-api.xml` (JUnit XML)
+- **Matriz de rastreabilidade:** [`docs/rastreabilidade.md`](docs/rastreabilidade.md)
+- **Evidências de execução (API):** `reports/api/relatorio-api.html` (HTML) e `reports/api/junit-api.xml` (JUnit XML)
+- **Evidências de execução (UI):** `cypress/evidencias_de_execução_TesteUI/`
 
 ---
 
 ## 1. Pré-requisitos
 
-- **Node.js** 18 ou superior (com npm)
-- **Python** 3.10 ou superior (com pip)
-- **MongoDB** rodando localmente na porta 27017 (Community Server 5.x–7.x) **ou** uma URI do MongoDB Atlas
-- Git
+- **Node.js** 18 ou superior (com `npm`)
+- **Python** 3.10 ou superior (com `pip`)
+- **MongoDB** rodando localmente na porta `27017` (Community Server ou Docker: `docker run -d --name mongodb-talkative -p 27017:27017 mongo:6`) **ou** uma URI do MongoDB Atlas
+- **Git**
 
 ## 2. Instalação
 
+Clone o repositório e instale as dependências do backend, frontend, Cypress e suíte Python:
+
 ```bash
-git clone <url-deste-repositorio>
-cd mern-chat-app-feature-testesUI
+git clone [https://github.com/danilojfs/mern-chat-app.git](https://github.com/danilojfs/mern-chat-app.git)
+cd mern-chat-app
 
 # Backend + Cypress
-npm install
+npm install --include=dev --legacy-peer-deps
 
 # Frontend
-npm install --prefix frontend
+npm install --legacy-peer-deps --prefix frontend
 
 # Dependências da suíte de API
 pip install -r tests/api/requirements.txt
 ```
 
-Crie o arquivo `.env` na raiz a partir do modelo:
+Crie o arquivo `.env` na raiz do projeto a partir do modelo `.env.example`:
 
 ```bash
-cp .env.example .env        # Windows (PowerShell): copy .env.example .env
+# Linux / macOS
+cp .env.example .env
+
+# Windows (PowerShell)
+copy .env.example .env
 ```
 
-O `.env` precisa ter `PORT=5000`, `MONGO_URI` e `JWT_SECRET`. Os valores do `.env.example` já funcionam com um MongoDB local.
+O `.env` precisa conter `PORT=5000`, `MONGO_URI` e `JWT_SECRET`. Os valores padrão do `.env.example` já funcionam com o MongoDB local em `mongodb://127.0.0.1:27017/talk-a-tive`.
 
 ## 3. Subir o sistema
 
-Em um terminal (deixe aberto):
+**Terminal 1 — Backend** (porta `5000`):
 
 ```bash
-npm run start               # backend em http://localhost:5000
+npm run start
 ```
 
-Só para a suíte de UI, em outro terminal:
+**Terminal 2 — Frontend** (porta `3000`, necessário apenas para a suíte de UI):
 
 ```bash
-npm start --prefix frontend # frontend em http://localhost:3000
+npm start --prefix frontend
 ```
+
+> **Nota (Windows com Node 18+):** caso o frontend antigo apresente erro de OpenSSL ao iniciar, execute:
+> ```powershell
+> $env:NODE_OPTIONS="--openssl-legacy-provider"; npm start --prefix frontend
+> ```
 
 ## 4. Executar as suítes
 
-### 4.1 Testes de API (pytest)
+Todas as suítes criam automaticamente os próprios usuários via API antes de executar; não é necessário popular ou limpar o banco manualmente entre execuções.
 
-Com o backend no ar:
+### 4.1 Testes de API (`pytest` + `requests`)
+
+Com o **backend** em execução:
 
 ```bash
 npm run test:api
 ```
 
-Esse comando é um atalho para:
+Esse comando executa:
 
 ```bash
 python -m pytest tests/api --html=reports/api/relatorio-api.html --self-contained-html --junitxml=reports/api/junit-api.xml
 ```
 
-Se o seu sistema só tiver `python3`, use o comando acima trocando `python` por `python3`.
+*(Em ambientes Linux/macOS sem alias `python`, substitua `python` por `python3` no comando acima. Para apontar para outra URL de backend, defina a variável de ambiente `API_URL`.)*
 
-Para apontar para outro endereço do backend, defina `API_URL` (padrão `http://localhost:5000`):
+- **Resultado esperado:** `35 passed, 3 xfailed`. Os 3 `xfailed` correspondem a defeitos reais encontrados na API e marcados com `@pytest.mark.xfail(strict=True)` (detalhes na seção 5).
+- **Relatórios gerados:** `reports/api/relatorio-api.html` e `reports/api/junit-api.xml`.
 
-```bash
-API_URL=http://localhost:5000 npm run test:api
-```
+### 4.2 Testes de Interface (`Cypress`)
 
-Os testes criam os próprios usuários, com e-mail único, a cada execução. Não é preciso popular o banco nem limpá-lo entre execuções.
-
-**Resultado esperado:** 35 *passed* e 3 *xfailed*. Os 3 *xfailed* são **defeitos reais encontrados na API** e documentados com `pytest.mark.xfail(strict=True)` (ver seção 5). Se algum deles for corrigido, o teste passa a acusar `XPASS` e a suíte falha, avisando que a marcação deve ser removida.
-
-### 4.2 Testes de interface (Cypress)
-
-Com backend e frontend no ar:
+Com **backend** e **frontend** em execução:
 
 ```bash
-npm run test:ui             # modo headless (npx cypress run)
-npx cypress open            # modo interativo
+# Executa todas as suítes de UI em modo headless
+npm run test:ui
+
+# Modo interativo (opcional)
+npm run cy:open
 ```
 
-> O arquivo `cypress/e2e/mensagens.cy.js` usa os usuários `remetente@email.com` (senha `teste123`) e `testemsg` (`testemsg@email.com`). Eles precisam existir no banco antes da execução.
+Para executar cada suíte individualmente:
 
-## 5. Defeitos encontrados pela suíte de API
+```bash
+npm run test:cadastro
+npm run test:login
+npm run test:mensagens
+```
+
+- **Resultado esperado:** `9 passed, 4 failed` (`cadastro.cy.js`: 5 passed / 2 failed; `login.cy.js`: 3 passed / 0 failed; `mensagens.cy.js`: 1 passed / 2 failed). As 4 falhas (`CT-CAD-07`, `CT-CAD-10`, `CT-MSG-01` e `CT-MSG-02`) correspondem a **defeitos reais da aplicação sob teste**, documentados na seção 5 e em [`docs/rastreabilidade.md`](docs/rastreabilidade.md).
+
+## 5. Defeitos Reais Encontrados
+
+### API (`tests/api/`)
 
 | Teste | Endpoint | Defeito |
 |---|---|---|
-| CT-API-09 | `GET /api/user?search=` | A resposta inclui o hash da senha (`password`) de cada usuário encontrado. |
-| CT-API-25 | `PUT /api/chat/groupadd` | Adicionar um membro que já está no grupo duplica o membro (uso de `$push` em vez de `$addToSet`). |
-| CT-API-26 | `PUT /api/chat/groupremove` | Qualquer membro consegue remover outro; a API não verifica se quem pede é o admin do grupo. |
+| `CT-API-09` | `GET /api/user?search=` | A resposta expõe o hash da senha (`password`) de cada usuário encontrado. |
+| `CT-API-25` | `PUT /api/chat/groupadd` | Adicionar um membro já presente no grupo duplica o registro (uso de `$push` em vez de `$addToSet`). |
+| `CT-API-26` | `PUT /api/chat/groupremove` | Qualquer membro consegue remover outro; a API não valida se o solicitante é o admin do grupo. |
 
-## 6. Estrutura
+### Interface (`cypress/e2e/`)
 
-```
-tests/api/
-├── conftest.py          # cliente HTTP, fixtures (usuários, conversa, grupo)
-├── test_usuarios.py     # cadastro, login e busca de usuários
-├── test_chats.py        # conversa individual
-├── test_grupos.py       # grupo: criar, renomear, adicionar e remover membro
-├── test_mensagens.py    # envio e listagem de mensagens
-├── pytest.ini
-└── requirements.txt
-cypress/e2e/             # suíte de UI
-docs/rastreabilidade.md  # testes automatizados × casos de teste manuais
-reports/api/             # relatórios gerados (HTML e JUnit XML)
+| Bug | Teste | Defeito |
+|---|---|---|
+| `BUG-01` | `CT-CAD-07` | O formulário de cadastro não valida o formato do e-mail e aceita endereços sem `@`. |
+| `BUG-03` | `CT-CAD-10` | O formulário de cadastro permite criar conta com senha abaixo do mínimo de 6 caracteres (ex.: 5 caracteres). |
+| `BUG-04` | `CT-MSG-01` | A busca de usuários exibe o nome e o e-mail do próprio usuário logado em vez do usuário encontrado (`UserListItem.js`). |
+| `BUG-05` | `CT-MSG-02` | Em decorrência do `BUG-04`, não é possível identificar e selecionar o destinatário correto pela busca para iniciar a conversa. |
+
+## 6. Estrutura do Repositório
+
+```text
+├── backend/                               # API Node.js / Express / MongoDB
+├── frontend/                              # Aplicação React
+├── cypress/
+│   ├── e2e/                               # Suítes de UI (cadastro, login, mensagens)
+│   └── evidencias_de_execução_TesteUI/    # Capturas de tela da execução de UI
+├── tests/api/                             # Suíte de API (pytest + requests)
+├── docs/rastreabilidade.md                # Matriz de rastreabilidade unificada (UI + API)
+├── reports/api/                           # Evidências geradas da API (HTML + JUnit XML)
+├── .env.example                           # Modelo de variáveis de ambiente
+├── package.json                           # Scripts unificados de execução
+└── README.md                              # Instruções de instalação e execução
 ```
