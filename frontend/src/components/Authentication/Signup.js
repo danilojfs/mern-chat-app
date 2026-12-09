@@ -51,21 +51,7 @@ const Signup = () => {
       return false;
     }
 
-    // Verifica o formato do e-mail
-    // OBS retirar se não for validar email de acordo com BUG01
-    // const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-    // if (!emailRegex.test(email.trim())) {
-    //   showToast("Please enter a valid email address");
-    //   return false;
-    // }
-
-    // Senha deve possuir pelo menos 6 caracteres
-    // OBS retirar se não for validar senha de acordo com BUG03
-    if (password.length < 6) {
-      showToast("Password must have at least 6 characters");
-      return false;
-    }
+    
 
     // Senha deve conter pelo menos uma letra e um número
     const hasLetter = /[a-zA-Z]/.test(password);
@@ -113,8 +99,7 @@ const Signup = () => {
 
       setPicLoading(false);
 
-      // BUG02 indica que deveria redicerionar pra fazer login
-      // se for isso, tem q tirar do localstorage e ajustar o .push
+     
       localStorage.setItem("userInfo", JSON.stringify(data));
       history.push("/chats");
 

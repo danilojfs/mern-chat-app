@@ -98,7 +98,7 @@ describe("Casos de Teste - Cadastro de Usuários", () => {
     cy.location("pathname").should("eq", "/");
     });
 
-    it("CT-CAD-10 - Deve impedir cadastro com senha abaixo do tamanho mínimo (5 chars)", () => {
+    it("CT-CAD-10 - Deve impedir cadastro com senha abaixo do tamanho mínimo (5 caracteres)", () => {
     preencherFormulario({
         name: "Carlos Teste",
         email: gerarEmailUnico("ct10"),
