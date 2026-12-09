@@ -12,8 +12,6 @@ Antes de executar os testes, garanta que o ambiente tenha:
 * **Frontend da aplicação** em execução em `http://localhost:3000`
 * **Navegador compatível** com o Cypress instalado (ex.: Chrome, Edge ou Electron)
 
-> **Nota sobre execução e endereços locais:** Os testes rodam contra a aplicação real em execução (sem mock das respostas de autenticação/cadastro) e utilizam os endereços locais padrão (`localhost`) sem dependência de `Cypress.env("apiUrl")`. Quando necessário, os próprios scripts preparam os dados de teste via interface ou chamadas HTTP diretas à API local, sem exigir cadastro manual prévio no banco.
-
 ## Instalação
 
 1. Clone este repositório de testes e acesse a pasta do projeto:
@@ -75,7 +73,7 @@ npm run cy:open
 
 ## Rastreabilidade
 
-A matriz completa de rastreabilidade (ligando os testes automatizados aos casos de teste da Entrega 1 e aos requisitos do sistema) está disponível em [`matriz_rastreabilidade.md`](./matriz_rastreabilidade.md) (ou na seção correspondente da documentação da entrega).
+A matriz completa de rastreabilidade (ligando os testes automatizados aos casos de teste da Entrega 1 e aos requisitos do sistema) está disponível em [`matriz_rastreabilidade.md`](./matriz_rastreabilidade.md).
 
 ## Evidências de execução
 
