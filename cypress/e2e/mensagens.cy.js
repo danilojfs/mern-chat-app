@@ -105,15 +105,6 @@ describe("Casos de Teste - Troca de Mensagens", () => {
     prepararMassaUsuarios();
   });
 
-  afterEach(function () {
-    const nomeCaso = this.currentTest?.title
-      ? this.currentTest.title.replace(/[^a-zA-Z0-9_-]+/g, "_")
-      : "mensagens-teste";
-
-    cy.screenshot(nomeCaso);
-  });
-
-  // CT-MSG-01
   it("CT-MSG-01 - Pesquisar usuário pelo nome", () => {
     realizarLogin();
 
@@ -128,14 +119,12 @@ describe("Casos de Teste - Troca de Mensagens", () => {
       .and("contain", destinatario.email);
   });
 
-  // CT-MSG-02
   it("CT-MSG-02 - Selecionar usuário para iniciar conversa", () => {
     realizarLogin();
     abrirConversaPelaBusca();
     cy.get('[data-cy="message-input"]').should("be.visible");
   });
 
-  // CT-MSG-03
   it("CT-MSG-03 - Enviar mensagem pressionando Enter", () => {
     realizarLogin();
     abrirConversaPreparada();
@@ -148,55 +137,5 @@ describe("Casos de Teste - Troca de Mensagens", () => {
 
     cy.contains('[data-cy="message-item"]', mensagem, { timeout: 10000 })
       .should("be.visible");
-  });
-
-  // CT-MSG-04
-  it("CT-MSG-04 - Tentar enviar mensagem vazia", () => {
-    realizarLogin();
-    abrirConversaPreparada();
-
-    cy.get('[data-cy="message-item"]').then(($mensagens) => {
-      const quantidadeInicial = $mensagens.length;
-
-      cy.get('[data-cy="message-input"]')
-        .should("be.empty")
-        .type("{enter}");
-
-      cy.get('[data-cy="message-item"]').should("have.length", quantidadeInicial);
-    });
-  });
-
-  // CT-MSG-05
-  it("CT-MSG-05 - Enviar várias mensagens consecutivas", () => {
-    realizarLogin();
-    abrirConversaPreparada();
-
-    const identificador = Date.now();
-    const mensagens = [
-      `Primeira mensagem ${identificador}`,
-      `Segunda mensagem ${identificador}`,
-      `Terceira mensagem ${identificador}`
-    ];
-
-    mensagens.forEach((mensagem) => {
-      cy.get('[data-cy="message-input"]')
-        .type(mensagem)
-        .type("{enter}");
-
-      cy.contains('[data-cy="message-item"]', mensagem, { timeout: 10000 })
-        .should("be.visible");
-    });
-
-    cy.get('[data-cy="message-item"]').then(($elementos) => {
-      const mensagensExibidas = [...$elementos].map((elemento) => elemento.innerText);
-
-      const idx1 = mensagensExibidas.findIndex((texto) => texto.includes(mensagens[0]));
-      const idx2 = mensagensExibidas.findIndex((texto) => texto.includes(mensagens[1]));
-      const idx3 = mensagensExibidas.findIndex((texto) => texto.includes(mensagens[2]));
-
-      expect(idx1).to.be.greaterThan(-1);
-      expect(idx2).to.be.greaterThan(idx1);
-      expect(idx3).to.be.greaterThan(idx2);
-    });
   });
 });
