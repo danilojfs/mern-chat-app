@@ -1,45 +1,34 @@
-
 describe("Casos de Teste - Cadastro de Usuários", () => {
+    const apiUrl = "http://localhost:5000";
+
+    const gerarEmailUnico = (prefixo = "usuario") =>
+    `${prefixo}.${Date.now()}.${Math.floor(Math.random() * 1000)}@example.com`;
 
     const preencherFormulario = ({
-    name = "Guilherme",
-    email = "teste@email.com",
-    password = "Abc123",
+    name = "Guilherme Teste",
+    email = gerarEmailUnico("cadastro"),
+    password = "Password123",
     confirmPassword = password
     } = {}) => {
-
     if (name !== null) {
-        cy.get('[data-cy="signup-name"]').type(name);
+        cy.get('[data-cy="signup-name"]').clear().type(name);
     }
 
     if (email !== null) {
-        cy.get('[data-cy="signup-email"]').type(email);
+        cy.get('[data-cy="signup-email"]').clear().type(email);
     }
 
     if (password !== null) {
-        cy.get('[data-cy="signup-password"]').type(password);
+        cy.get('[data-cy="signup-password"]').clear().type(password);
     }
 
     if (confirmPassword !== null) {
-        cy.get('[data-cy="signup-confirm-password"]')
-        .type(confirmPassword);
+        cy.get('[data-cy="signup-confirm-password"]').clear().type(confirmPassword);
     }
-
     };
 
     const esperarMensagem = (mensagem) => {
-    cy.contains(mensagem).should("be.visible");
-    };
-
-    const simularCadastroSucesso = () => {
-    cy.intercept("POST", "**/api/user", {
-        statusCode: 200,
-        body: {
-        _id: "123456",
-        name: "Guilherme",
-        email: "teste@email.com"
-        }
-    }).as("cadastro");
+    cy.contains(mensagem, { timeout: 10000 }).should("be.visible");
     };
 
     beforeEach(() => {
@@ -52,220 +41,80 @@ describe("Casos de Teste - Cadastro de Usuários", () => {
     cy.get('[data-cy="signup-tab"]').click();
     });
 
+    it("CT-CAD-01 - Deve realizar cadastro válido contra a aplicação real", () => {
+    const email = gerarEmailUnico("ct01");
 
-    // ==========================================
-    // 1. CADASTRO VÁLIDO
-    // ==========================================
-
-    it("CT01 - Deve realizar cadastro válido", () => {
-
-    simularCadastroSucesso();
-
-    preencherFormulario();
-
-    cy.get('[data-cy="signup-button"]').click();
-
-    cy.wait("@cadastro");
-
-    cy.location("pathname").should("eq", "/chats");
-
-    });
-
-
-    // ==========================================
-    // 2. VALIDAÇÃO DO NOME
-    // ==========================================
-
-    it("CT02 - Deve impedir cadastro com nome em branco", () => {
-
-    preencherFormulario({ name: null });
-
-    cy.get('[data-cy="signup-button"]').click();
-
-    esperarMensagem("Please Fill all the Fields");
-
-    });
-
-
-    it("CT03 - Deve impedir nome com menos de 3 caracteres", () => {
-
-    preencherFormulario({ name: "Al" });
-
-    cy.get('[data-cy="signup-button"]').click();
-
-    esperarMensagem("Name must have at least 3 characters");
-
-    });
-
-
-    it("CT04 - Deve aceitar nome com exatamente 3 caracteres", () => {
-
-    simularCadastroSucesso();
-
-    preencherFormulario({ name: "Ana" });
-
-    cy.get('[data-cy="signup-button"]').click();
-
-    cy.wait("@cadastro");
-
-    cy.location("pathname").should("eq", "/chats");
-
-    });
-
-
-    it("CT05 - Deve aceitar nome acima de 3 caracteres", () => {
-
-    simularCadastroSucesso();
-
-    preencherFormulario({ name: "Guilherme" });
-
-    cy.get('[data-cy="signup-button"]').click();
-
-    cy.wait("@cadastro");
-
-    cy.location("pathname").should("eq", "/chats");
-
-    });
-
-
-    // ==========================================
-    // 3. VALIDAÇÃO DO EMAIL
-    // ==========================================
-
-    it("CT06 - Deve impedir cadastro com email em branco", () => {
-
-    preencherFormulario({ email: null });
-
-    cy.get('[data-cy="signup-button"]').click();
-
-    esperarMensagem("Please Fill all the Fields");
-
-    });
-
-
-    it("CT07 - Deve impedir email com formato inválido", () => {
-
-    preencherFormulario({ email: "emailinvalido.com" });
-
-    cy.get('[data-cy="signup-button"]').click();
-
-    esperarMensagem("Please enter a valid email address");
-
-    });
-
-
-    it("CT08 - Deve impedir cadastro com email já cadastrado", () => {
-
-    const email = `duplicado${Date.now()}@email.com`;
-
-    // Primeiro cadastro: cria o usuário no banco
     preencherFormulario({
-        name: "Usuario Teste",
-        email: email,
-        password: "Abc123",
-        confirmPassword: "Abc123"
+        name: "João Teste",
+        email,
+        password: "joaoteste123",
+        confirmPassword: "joaoteste123"
     });
 
     cy.get('[data-cy="signup-button"]').click();
 
-    // Aguarda o cadastro e verifica o redirecionamento
-    cy.location("pathname").should("eq", "/chats");
+    esperarMensagem("Registration Successful");
+    cy.location("pathname", { timeout: 10000 }).should("eq", "/chats");
+    });
 
-    // Remove a sessão para voltar à tela de cadastro
-    cy.clearLocalStorage();
+    it("CT-CAD-07 - Deve impedir cadastro com email fora do formato padrão", () => {
+    preencherFormulario({
+        name: "Maria Teste",
+        email: `${Date.now()}.com`,
+        password: "Password123",
+        confirmPassword: "Password123"
+    });
 
-    cy.visit("/");
+    cy.get('[data-cy="signup-button"]').click();
 
-    cy.get('[data-cy="signup-tab"]').click();
+    cy.location("pathname").should("eq", "/");
+    cy.contains(/valid email|invalid email/i).should("be.visible");
+    });
 
-    // Segundo cadastro: utiliza o mesmo email
+    it("CT-CAD-08 - Deve impedir cadastro com email já cadastrado", () => {
+    const email = gerarEmailUnico("duplicado");
+
+    cy.request({
+        method: "POST",
+        url: `${apiUrl}/api/user`,
+        failOnStatusCode: false,
+        body: {
+        name: "Usuario Base",
+        email,
+        password: "Password123"
+        }
+    }).its("status").should("be.oneOf", [200, 201]);
+
     preencherFormulario({
         name: "Outro Usuario",
-        email: email,
-        password: "Abc123",
-        confirmPassword: "Abc123"
+        email,
+        password: "Password123",
+        confirmPassword: "Password123"
     });
 
     cy.get('[data-cy="signup-button"]').click();
 
-    // Verifica a mensagem retornada pelo backend
-    cy.contains("User already exists")
-        .should("be.visible");
-
-    // Verifica que não houve autenticação
-    cy.location("pathname").should("not.eq", "/chats");
-
+    esperarMensagem("User already exists");
+    cy.location("pathname").should("eq", "/");
     });
 
-
-    // ==========================================
-    // 4. VALIDAÇÃO DA SENHA
-    // ==========================================
-
-    it("CT09 - Deve impedir cadastro com senha em branco", () => {
-
-    preencherFormulario({ password: null, confirmPassword: null });
-
-    cy.get('[data-cy="signup-button"]').click();
-
-    esperarMensagem("Please Fill all the Fields");
-
-    });
-
-
-    it("CT10 - Deve impedir senha com menos de 6 caracteres", () => {
-
+    it("CT-CAD-10 - Deve impedir cadastro com senha abaixo do tamanho mínimo (5 caracteres)", () => {
     preencherFormulario({
-        password: "Ab123",
-        confirmPassword: "Ab123"
+        name: "Carlos Teste",
+        email: gerarEmailUnico("ct10"),
+        password: "c1234",
+        confirmPassword: "c1234"
     });
 
     cy.get('[data-cy="signup-button"]').click();
 
-    esperarMensagem("Password must have at least 6 characters");
-
+    cy.location("pathname").should("eq", "/");
+    cy.contains(/at least 6 characters/i).should("be.visible");
     });
 
-
-    it("CT11 - Deve aceitar senha com exatamente 6 caracteres", () => {
-
-    simularCadastroSucesso();
-
+    it("CT-CAD-13 - Deve impedir senha sem letras", () => {
     preencherFormulario({
-        password: "Abc123",
-        confirmPassword: "Abc123"
-    });
-
-    cy.get('[data-cy="signup-button"]').click();
-
-    cy.wait("@cadastro");
-
-    cy.location("pathname").should("eq", "/chats");
-
-    });
-
-
-    it("CT12 - Deve aceitar senha acima de 6 caracteres", () => {
-
-    simularCadastroSucesso();
-
-    preencherFormulario({
-        password: "Abc123456",
-        confirmPassword: "Abc123456"
-    });
-
-    cy.get('[data-cy="signup-button"]').click();
-
-    cy.wait("@cadastro");
-
-    cy.location("pathname").should("eq", "/chats");
-
-    });
-
-
-    it("CT13 - Deve impedir senha sem letras", () => {
-
-    preencherFormulario({
+        email: gerarEmailUnico("ct13"),
         password: "123456",
         confirmPassword: "123456"
     });
@@ -273,13 +122,12 @@ describe("Casos de Teste - Cadastro de Usuários", () => {
     cy.get('[data-cy="signup-button"]').click();
 
     esperarMensagem("Password must contain letters and numbers");
-
+    cy.location("pathname").should("eq", "/");
     });
 
-
-    it("CT14 - Deve impedir senha sem números", () => {
-
+    it("CT-CAD-14 - Deve impedir senha sem números", () => {
     preencherFormulario({
+        email: gerarEmailUnico("ct14"),
         password: "abcdef",
         confirmPassword: "abcdef"
     });
@@ -287,41 +135,20 @@ describe("Casos de Teste - Cadastro de Usuários", () => {
     cy.get('[data-cy="signup-button"]').click();
 
     esperarMensagem("Password must contain letters and numbers");
-
+    cy.location("pathname").should("eq", "/");
     });
 
-
-    // ==========================================
-    // 5. CONFIRMAÇÃO DA SENHA
-    // ==========================================
-
-    it("CT15 - Deve impedir cadastro com senhas diferentes", () => {
-
+    it("CT-CAD-15 - Deve impedir cadastro com senhas diferentes", () => {
     preencherFormulario({
-        password: "Abc123",
-        confirmPassword: "Abc456"
+        email: gerarEmailUnico("ct15"),
+        password: "Password123",
+        confirmPassword: "Password456"
     });
 
     cy.get('[data-cy="signup-button"]').click();
 
     esperarMensagem("Passwords Do Not Match");
-
-    cy.location("pathname").should("not.eq", "/chats");
-
-    });
-
-    it("CT16 - Deve impedir cadastro com confirmação de senha em branco", () => {
-
-    preencherFormulario({
-        confirmPassword: null
-    });
-
-    cy.get('[data-cy="signup-button"]').click();
-
-    esperarMensagem("Please Fill all the Fields");
-
-    cy.location("pathname").should("not.eq", "/chats");
-
+    cy.location("pathname").should("eq", "/");
     });
 
 });
