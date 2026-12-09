@@ -6,7 +6,9 @@
   "scripts": {
     "start": "node backend/server.js",
     "server": "nodemon backend/server.js",
-    "build": "npm install --legacy-peer-deps && npm install --legacy-peer-deps --prefix frontend && npm run build --prefix frontend"
+    "build": "npm install --legacy-peer-deps && npm install --legacy-peer-deps --prefix frontend && npm run build --prefix frontend",
+    "test:ui": "cypress run",
+    "test:api": "python -m pytest tests/api --html=reports/api/relatorio-api.html --self-contained-html --junitxml=reports/api/junit-api.xml"
   },
   "keywords": [
     "mern",

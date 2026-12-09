@@ -2,3 +2,7 @@
 node_modules/
 /frontend/node_modules/
 .env
+# Testes de API (pytest)
+__pycache__/
+.pytest_cache/
+.venv/
