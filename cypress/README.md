@@ -75,8 +75,8 @@ npm run cy:open
 
 ## Rastreabilidade
 
-A matriz completa de rastreabilidade (ligando os testes automatizados aos casos de teste da Entrega 1 e aos requisitos do sistema) está disponível em [`rastreabilidade.md`](./rastreabilidade.md) (ou na seção correspondente da documentação da entrega).
+A matriz completa de rastreabilidade (ligando os testes automatizados aos casos de teste da Entrega 1 e aos requisitos do sistema) está disponível em [`matriz_rastreabilidade.md`](./matriz_rastreabilidade.md) (ou na seção correspondente da documentação da entrega).
 
 ## Evidências de execução
 
-Os relatórios e/ou capturas de tela da execução das suítes ficam armazenados em `<CAMINHO_DO_RELATORIO_OU_PRINTS>` (ex.: `cypress/screenshots` ou `cypress/reports`).
+Os relatórios e/ou capturas de tela da execução das suítes ficam armazenados em `cypress/evidencias_de_execução_TesteUI`.
