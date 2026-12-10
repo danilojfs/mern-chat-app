@@ -68,7 +68,7 @@ jobs:
 
       - name: Subir Frontend e aguardar disponibilidade
         run: |
-          NODE_OPTIONS="--openssl-legacy-provider" BROWSER=none npm start --prefix frontend &
+          PORT=3000 BROWSER=none npm start --prefix frontend > frontend.log 2>&1 &
           for i in $(seq 1 90); do
             if curl -s http://localhost:3000/ > /dev/null; then
               echo "Frontend pronto na porta 3000."
@@ -77,6 +77,7 @@ jobs:
             sleep 2
           done
           echo "Timeout aguardando frontend."
+          cat frontend.log
           exit 1
 
       - name: Executar suíte de UI (Cypress)
