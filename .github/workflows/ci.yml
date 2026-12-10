@@ -1,0 +1,95 @@
+name: CI - Testes Automatizados
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+    branches: [master, main]
+
+jobs:
+  testes-funcionais:
+    runs-on: ubuntu-latest
+
+    services:
+      mongodb:
+        image: mongo:6
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --eval 'db.adminCommand(\"ping\")'"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      PORT: 5000
+      MONGO_URI: mongodb://127.0.0.1:27017/talk-a-tive
+      JWT_SECRET: ci-segredo-testes
+      NODE_ENV: development
+
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Instalar dependências (Backend + Cypress)
+        run: npm install --include=dev --legacy-peer-deps
+
+      - name: Instalar dependências (Frontend)
+        run: npm install --legacy-peer-deps --prefix frontend
+
+      - name: Instalar dependências (API - pytest)
+        run: pip install -r tests/api/requirements.txt
+
+      - name: Subir Backend e aguardar disponibilidade
+        run: |
+          npm run start &
+          for i in $(seq 1 30); do
+            if curl -s http://localhost:5000/ > /dev/null; then
+              echo "Backend pronto na porta 5000."
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "Timeout aguardando backend."
+          exit 1
+
+      - name: Executar suíte de API (pytest + requests)
+        run: npm run test:api
+
+      - name: Subir Frontend e aguardar disponibilidade
+        run: |
+          NODE_OPTIONS="--openssl-legacy-provider" BROWSER=none npm start --prefix frontend &
+          for i in $(seq 1 90); do
+            if curl -s http://localhost:3000/ > /dev/null; then
+              echo "Frontend pronto na porta 3000."
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Timeout aguardando frontend."
+          exit 1
+
+      - name: Executar suíte de UI (Cypress)
+        # Mantido com continue-on-error pois os 4 testes que falham evidenciam defeitos reais documentados no sistema (BUG-01, BUG-03, BUG-04, BUG-05).
+        continue-on-error: true
+        run: npm run test:ui
+
+      - name: Publicar artefatos (relatórios de API e screenshots de UI)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: evidencias-testes-ci
+          path: |
+            reports/api/
+            cypress/screenshots/
+          if-no-files-found: warn

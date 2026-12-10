@@ -1,6 +1,8 @@
 # Talk-A-Tive — Testes Funcionais Automatizados
 
-Entrega de Testes Funcionais Automatizados da disciplina **Tópicos Especiais para Computação IV – Verificação, Validação e Testes** (UEA/EST).
+[![CI - Testes Automatizados](https://github.com/danilojfs/mern-chat-app/actions/workflows/ci.yml/badge.svg)](https://github.com/danilojfs/mern-chat-app/actions/workflows/ci.yml)
+
+Entrega de Testes Funcionais Automatizados da disciplina **Tópicos Especiais para Computação IV**.
 
 **Equipe Yanomami:** Danilo Jorge Félix de Souza, Guilherme Pereira Montenegro e Rodolfo Simões Makarem.
 
@@ -152,3 +154,12 @@ npm run test:mensagens
 ├── package.json                           # Scripts unificados de execução
 └── README.md                              # Instruções de instalação e execução
 ```
+
+## Extras
+
+Os itens extras abaixo foram implementados e documentados conforme os critérios opcionais da entrega:
+
+| Item extra | Bônus | Onde está / Evidência |
+|---|---|---|
+| **Pipeline de CI/CD** | +0,75 | Workflow configurado em [`.github/workflows/ci.yml`](.github/workflows/ci.yml) executando as suítes de API (`pytest`) e UI (`Cypress`) contra MongoDB em container a cada `push` ou `pull_request`, com badge de status no topo deste README e publicação automática dos relatórios como artefatos na aba **Actions**. |
+| **Relatório de qualidade** | +0,50 | Relatório completo em [`docs/relatorio_qualidade.md`](docs/relatorio_qualidade.md) contendo métricas consolidadas (Entrega 1, UI e API), registro de todos os 8 defeitos encontrados com severidade e status de correção, e análise crítica do sistema sob teste. |
